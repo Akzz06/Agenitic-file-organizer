@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic File Organizer V3</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES & CORE STYLING --- */
+        :root {
+            --bg-main: #020617;
+            --bg-card: #0f172a;
+            --bg-input: #1e293b;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --border: #334155;
+            --text-primary: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #4ade80;
+            --danger: #f87171;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            padding: 40px 20px;
+            margin: 0;
+        }
+
+        /* --- LAYOUT COMPONENTS --- */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            height: 100%;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .section-title {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* --- VISIBILITY FIX: LABELS --- */
+        .label-title {
+            color: #ffffff !important; 
+            font-size: 0.75rem; 
+            font-weight: 800; 
+            letter-spacing: 1.2px; 
+            text-transform: uppercase; 
+            display: block;
+            margin-bottom: 10px;
+            opacity: 1;
+        }
+
+        /* --- FORM ELEMENTS --- */
+        .form-control {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: white !important;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 0.95rem;
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-control:focus {
+            background-color: var(--bg-input);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+            outline: none;
+        }
+
+        /* --- FOLDER & TAG ITEMS --- */
+  /* --- FOLDER & TAG ITEMS --- */
+.folder-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(30, 41, 59, 0.8); /* Increased opacity slightly for better contrast */
+    padding: 12px 18px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    color: #ffffff !important; /* <-- ADD THIS LINE */
+}
+
+        .btn-dissolve {
+            color: var(--danger);
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .btn-dissolve:hover {
+            color: #ef4444;
+            transform: scale(1.15);
+        }
+
+        .badge-tag {
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* --- LOGS WINDOW --- */
+        #resultsBox {
+            height: 280px;
+            overflow-y: auto;
+            background: #000000;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #111;
+            display: flex;
+            align-items: center;
+        }
+
+        .log-file { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+        .log-arrow { color: var(--accent); margin: 0 12px; font-weight: bold; }
+        .log-target { color: var(--success); font-weight: 700; }
+
+        /* --- SCROLLBAR --- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <header class="mb-5 d-flex align-items-center gap-4">
+        <div class="bg-info p-3 rounded-4 text-dark shadow-sm">
+            <i class="fa-solid fa-folder-tree fa-2x"></i>
+        </div>
+        <div>
+            <h1 class="fw-800 mb-0 h2">Agentic Organizer V3</h1>
+            <p class="text-muted mb-0">Intelligent File Classification & Management Dashboard</p>
+        </div>
+    </header>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-lg">
+                <p class="section-title"><i class="fa-solid fa-sliders"></i> Configuration</p>
+                
+                <div class="mb-4">
+                    <label class="label-title">Target Directory Path</label>
+                    <input id="folder" class="form-control" placeholder="e.g., A:/projects/sorting">
+                </div>
+
+                <button onclick="runOrganizer()" id="runBtn" class="btn btn-primary w-100 py-3 fw-bold mb-4 shadow-sm">
+                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i> START SMART SORTING
+                </button>
+
+                <label class="label-title">Detailed Operation Logs</label>
+                <div id="resultsBox">
+                    <span class="text-muted italic">Ready to process files...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-lg">
+                <p class="section-title"><i class="fa-solid fa-list-check"></i> Category Manager</p>
+
+                <div class="mb-4">
+                    <label class="label-title">Quick Add Category</label>
+                    <div class="input-group shadow-sm">
+                        <input id="newCatInput" class="form-control" placeholder="New folder name...">
+                        <button onclick="addManualCategory()" class="btn btn-info px-4 fw-bold">ADD</button>
+                    </div>
+                </div>
+
+                <label class="label-title">Existing Sub-Folders</label>
+                <div id="existPanel" class="mb-4" style="max-height: 200px; overflow-y: auto;">
+                    <p class="small text-muted italic">Scanning directory...</p>
+                </div>
+
+                <label class="label-title">Active Sorting Tags</label>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for d in default_categories %}
+                        <span class="badge bg-secondary badge-tag">{{ d }}</span>
+                    {% endfor %}
+                    <div id="addedTags" class="d-inline-flex flex-wrap gap-2">
+                        {% for u in user_added %}
+                            <span class="badge bg-success badge-tag">{{ u }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const folderInput = document.getElementById("folder");
+
+    // 1. Path Persistence via LocalStorage
+    document.addEventListener("DOMContentLoaded", () => {
+        const savedPath = localStorage.getItem("organizer_path");
+        if (savedPath) {
+            folderInput.value = savedPath;
+            refreshFolders();
+        }
+    });
+
+    // 2. Dynamic Directory Scanning
+    folderInput.addEventListener("input", (e) => {
+        const path = e.target.value;
+        localStorage.setItem("organizer_path", path);
+        refreshFolders();
+    });
+
+    function refreshFolders() {
+        const path = folderInput.value;
+        if (!path) return;
+
+        fetch("/update_path", {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ folder: path })
+        })
+        .then(response => response.json())
+        .then(data => {
+            const panel = document.getElementById("existPanel");
+            if (data.existing && data.existing.length > 0) {
+                panel.innerHTML = data.existing.map(folderName => `
+                    <div class="folder-item shadow-sm">
+                        <span class="small fw-bold"><i class="fa-regular fa-folder me-2 text-info"></i>${folderName}</span>
+                        <button class="btn-dissolve" onclick="removeFolder('${folderName}')" title="Move files to root and delete folder">
+                            <i class="fa-solid fa-eraser"></i>
+                        </button>
+                    </div>
+                `).join("");
+            } else {
+                panel.innerHTML = `<p class="small text-muted italic">No folders found in this directory.</p>`;
+            }
+        })
+        .catch(err => console.error("Refresh Error:", err));
+    }
+
+    // 3. Manual Category Management
+    function addManualCategory() {
+        const input = document.getElementById("newCatInput");
+        const categoryName = input.value.trim();
+        if (!categoryName) return;
+
+        fetch("/add_category", {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category: categoryName })
+        })
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById("addedTags");
+            container.innerHTML = data.user_added.map(tag => 
+                `<span class="badge bg-success badge-tag">${tag}</span>`
+            ).join("");
+            input.value = "";
+        });
+    }
+
+    // 4. Dissolve Folder Action
+    function removeFolder(name) {
+        if (!confirm(`Move all files out of "${name}" and delete the empty folder?`)) return;
+        
+        fetch("/remove_folder", {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ folder: `${folderInput.value}/${name}` })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                refreshFolders();
+            } else {
+                alert("Could not remove folder. Ensure it is not in use.");
+            }
+        });
+    }
+
+    // 5. Trigger AI Organization
+    function runOrganizer() {
+        const resBox = document.getElementById("resultsBox");
+        const btn = document.getElementById("runBtn");
+        
+        resBox.innerHTML = "<div class='text-info fw-bold animate-pulse'>⚡ AI AGENT ANALYZING FILES...</div>";
+        btn.disabled = true;
+
+        fetch("/run", {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ folder: folderInput.value })
+        })
+        .then(response => response.json())
+        .then(data => {
+            btn.disabled = false;
+            if (data.success && data.results.length > 0) {
+                resBox.innerHTML = data.results.map(item => `
+                    <div class="log-entry">
+                        <span class="log-file" title="${item.file}">📄 ${item.file}</span>
+                        <span class="log-arrow">➜</span>
+                        <span class="log-target">📁 ${item.target}</span>
+                    </div>
+                `).join("");
+                refreshFolders();
+            } else if (data.success && data.results.length === 0) {
+                resBox.innerHTML = "<div class='text-muted'>No files found to organize.</div>";
+            } else {
+                resBox.innerHTML = `<div class='text-danger'>❌ Error: ${data.message}</div>`;
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            resBox.innerHTML = "<div class='text-danger'>❌ Network Error: Could not connect to backend.</div>";
+        });
+    }
+</script>
+
+</body>
+</html>
